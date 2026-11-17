@@ -29,7 +29,13 @@ results['internal_scroll']='PASS'
 for i,b in enumerate(w.tabs):
     b.click();app.processEvents();assert w.pages.currentIndex()==i and b.isChecked()
 results['five_tabs']='PASS'
-assert w.pages.widget(0).layout() is None and w.pages.widget(1).layout() is None
+assert w.pages.widget(1).layout() is None and w.pages.widget(3).layout() is None
+from PySide6.QtWidgets import QLabel
+dashboard_text=[x.text() for x in w.pages.widget(0).findChildren(QLabel)]
+assert 'Customer Dashboard' in dashboard_text
+assert 'Logged in as customer01@example.com' in dashboard_text
+assert not any('gmail.com' in x for x in dashboard_text)
+results['customer_dashboard_moved_and_account_empty']='PASS'
 for stack in [w.input_pages,w.settings_pages]:
     for i in [1,0]:stack.pager.right.click();app.processEvents();assert stack.currentIndex()==i
     stack.pager.left.click();assert stack.currentIndex()==1;stack.pager.left.click();assert stack.currentIndex()==0
@@ -39,7 +45,7 @@ for group in w.groups:
 w.navigate(0);w.navigate(2);assert all(group[-1].isChecked() for group in w.groups)
 w.fps.setValue(200);w.navigate(0);w.navigate(4);assert w.fps.value()==200
 w.model.setCurrentIndex(1);assert w.model.currentIndex()==1
-for b in w.account_buttons:b.click();assert b.isChecked()
+for b in w.customer_buttons:b.click();assert b.isChecked()
 results['controls_and_navigation_persistence']='PASS'
 w.stack.setCurrentWidget(w.license)
 next(b for b in w.license.findChildren(__import__('PySide6.QtWidgets',fromlist=['QPushButton']).QPushButton) if b.text()=='Support details').click();assert w.stack.currentWidget()==w.support
@@ -49,7 +55,7 @@ results['support_navigation']='PASS'
 for i in range(3):w.debug_views.setCurrentIndex(i);assert w.debug_tabs[i].isChecked()
 w.start_audit();assert w.audit_status.text()=='Preview';w.stop_audit();w.session_name.setText('Test session');w.save_session();w.open_session();assert w.audit_name.text()=='Test session';w.delete_session();assert w.saved_session is None
 results['debug_subtabs_and_simulated_sessions']='PASS'
-w.reset_all();w.account_buttons[0].click();w.audit_name.setText('Capture audit');w.session_button.setText('Capture audit\n15 seconds · Ready');w.session_name.clear();w.clear_audit();w.debug_views.setCurrentIndex(0)
+w.reset_all();w.customer_buttons[0].click();w.audit_name.setText('Capture audit');w.session_button.setText('Capture audit\n15 seconds · Ready');w.session_name.clear();w.clear_audit();w.debug_views.setCurrentIndex(0)
 shots=ROOT/'verification';shots.mkdir(exist_ok=True)
 for name,tab,page in [('dashboard',0,0),('input-1',2,0),('input-2',2,1),('account',3,0),('general',4,0),('debug',4,1)]:
     w.navigate(tab)

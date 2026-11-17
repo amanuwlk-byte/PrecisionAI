@@ -183,7 +183,7 @@ class Preview(QMainWindow):
         nav=QWidget();n=QGridLayout(nav);n.setContentsMargins(8,3,8,3);n.setHorizontalSpacing(8);n.setVerticalSpacing(0);self.nav_layout=n; self.tabs=[]; self.pages=QStackedWidget()
         for i,text in enumerate(['DASHBOARD','CONFIGURATIONS','INPUT SUPPORT','ACCOUNT','SETTINGS']):
             b=button(text,name='nav');b.setCheckable(True);b.clicked.connect(lambda checked=False,i=i:self.navigate(i));n.addWidget(b,0,i);self.tabs.append(b)
-        l.addWidget(nav);self.pages.addWidget(QWidget());self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_input()));self.pages.addWidget(self.scroll_page(self.build_account()));self.pages.addWidget(self.scroll_page(self.build_settings()));l.addWidget(self.pages,1)
+        l.addWidget(nav);self.pages.addWidget(self.scroll_page(self.build_customer_dashboard()));self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_input()));self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_settings()));l.addWidget(self.pages,1)
         foot=QFrame();foot.setObjectName('footer');f=QHBoxLayout(foot);f.setContentsMargins(12,9,12,9)
         inactive=label('●  INACTIVE');inactive.setStyleSheet('color:#9caec5; border:1px solid #405064; border-radius:7px;padding:4px 8px;');f.addWidget(inactive);f.addStretch();f.addWidget(button('Reset All',self.reset_all,'plain'));f.addWidget(button('Apply Settings',lambda:self.notice('Preview settings applied for this session. No drivers, system settings, or backend services were changed.'),'primary'));l.addWidget(foot)
         self.navigate(0);return w
@@ -222,14 +222,14 @@ class Preview(QMainWindow):
         self.uninstall.setVisible(index==0)
         self.driver_buttons[0].setToolTip('Preview only — no drivers are installed or uninstalled.')
 
-    def build_account(self):
-        w,l=box(margins=24,spacing=10);l.addWidget(label('Customer Dashboard','heading'));l.addWidget(label('Logged in as aman uwlk@gmail.com'.replace('aman uwlk','amanuwlk'),'muted'))
-        area,r=box(horizontal=True);panel=QFrame();panel.setObjectName('panel');panel.setMaximumWidth(360);p=QVBoxLayout(panel);p.setContentsMargins(17,17,17,17);p.setSpacing(10);self.account_buttons=[]
+    def build_customer_dashboard(self):
+        w,l=box(margins=24,spacing=10);l.addWidget(label('Customer Dashboard','heading'));l.addWidget(label('Logged in as customer01@example.com','muted'))
+        area,r=box(horizontal=True);panel=QFrame();panel.setObjectName('panel');panel.setMaximumWidth(360);p=QVBoxLayout(panel);p.setContentsMargins(17,17,17,17);p.setSpacing(10);self.customer_buttons=[]
         def choose(i):
-            for j,b in enumerate(self.account_buttons):b.setChecked(j==i)
+            for j,b in enumerate(self.customer_buttons):b.setChecked(j==i)
             if i==4:self.notice('Logout selected in the preview. No account session was ended.')
         for i,text in enumerate(['Dashboard','Orders','Subscriptions','Tickets','Logout']):
-            b=button(text);b.setCheckable(True);b.setChecked(i==0);b.setMinimumHeight(34);b.setStyleSheet('text-align:left;font-size:18px;border:0;');b.clicked.connect(lambda checked=False,i=i:choose(i));p.addWidget(b);self.account_buttons.append(b)
+            b=button(text);b.setCheckable(True);b.setChecked(i==0);b.setMinimumHeight(34);b.setStyleSheet('text-align:left;font-size:18px;border:0;');b.clicked.connect(lambda checked=False,i=i:choose(i));p.addWidget(b);self.customer_buttons.append(b)
         r.addWidget(panel);r.addStretch();l.addWidget(area);l.addStretch();return w
 
     def section(self,l,text):

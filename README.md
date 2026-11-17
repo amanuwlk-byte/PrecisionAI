@@ -1,6 +1,6 @@
 # Precision AI — temporary desktop preview
 
-Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. All eight reference JPGs and the two original MOVs are included in `assets/`. The older tuning screenshot is reference only: Dashboard and Configurations are empty.
+Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. All eight reference JPGs and the two original MOVs are included in `assets/`. The older tuning screenshot is reference only: Configurations and Account are empty; the existing Customer Dashboard now appears in the main Dashboard tab.
 
 ## Windows launch
 
@@ -21,18 +21,18 @@ Subsequent launches can run `.venv\Scripts\python.exe main.py` directly, without
 
 ## Click-through behavior
 
-- All five main tabs connect. Dashboard and Configurations intentionally have no content.
+- All five main tabs connect. Configurations and Account intentionally have no content; Account is reserved for the design still being discussed.
 - Input Support has two pages, working wrapping arrows, driver/API selection, and the supplied segmented selectors. No Macro profiles row.
-- Account selections highlight Dashboard, Orders, Subscriptions, Tickets, or Logout; the right side stays empty. Logout displays a preview notice.
+- The main Dashboard contains the unchanged Customer Dashboard layout, with Dashboard, Orders, Subscriptions, Tickets, and Logout menu selections. The right side stays empty. The displayed email is the fictitious `customer01@example.com`; Logout displays a preview notice.
 - Settings has General and Debug, with working arrows. Toggles, accent swatches (including custom color), language/model selectors, and FPS slider respond. Settings persist while navigating within this run. The model choices are illustrative placeholders, not loaded models. Accent selection changes the selected swatch and name; the authoritative navy shell stays navy.
 - Debug has the three reference subtabs (including the reference's “Neutral network” label). Start/Stop and Clear change the simulated preview. Save/Open/Delete operate on one session held in memory. No audit files are written.
-- License opens License Active. Support details opens the supplied supporting screen. Continue and Back to Dashboard return to the empty Dashboard; the Support Details back arrow returns to the main window. The left artwork areas are blank black, as requested.
-- Copy support details copies clearly marked **simulated reference data** to the clipboard. Version, license, device ID, account email, and dates reproduce reference content; they do not represent a real account or authorization.
+- License opens License Active. Support details opens the supplied supporting screen. Continue and Back to Dashboard return to the Customer Dashboard; the Support Details back arrow returns to the main window. The left artwork areas are blank black, as requested.
+- Copy support details copies clearly marked **simulated reference data** to the clipboard. Version, license, device ID, and dates reproduce reference content; the displayed customer email is fictitious; they do not represent a real account or authorization.
 - Apply, Uninstall, Import, console, portal, update, removal, folder, export, and logout actions display preview notices. No drivers, startup/tray registration, screen capture, AI, subscriptions, accounts, or external services are touched. Settings and sessions reset when the app is restarted.
 
 ## Design and assets
 
-The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. Resizing uses the operating system’s native edge and corner resize operation on the frameless window. No new Dashboard or Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. The animation surface fits the full original frame without stretching or cropping. Spare space is filled with the decoded video’s own edge color, blending the side or top/bottom margins into the same dark background instead of adding black player bars. This also adapts when the window is resized. Both supplied videos contain video only, with no audio stream.
+The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. Resizing uses the operating system’s native edge and corner resize operation on the frameless window. The original Customer Dashboard content has been moved from Account into Dashboard; the Account tab is blank for its future design. No new Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. The animation surface fits the full original frame without stretching or cropping. Spare space is filled with the decoded video’s own edge color, blending the side or top/bottom margins into the same dark background instead of adding black player bars. This also adapts when the window is resized. Both supplied videos contain video only, with no audio stream.
 
 ## Verification
 
