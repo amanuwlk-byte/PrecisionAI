@@ -1,25 +1,29 @@
 """Precision AI — local, simulated desktop design preview."""
 import sys
 from pathlib import Path
-from PySide6.QtCore import Qt, QUrl, QTimer, QEvent
+from PySide6.QtCore import Qt, QUrl, QTimer, QEvent, QSize
 from PySide6.QtGui import QColor, QPixmap, QPalette, QImage, QPainter, QIcon
 from PySide6.QtWidgets import (QApplication, QWidget, QMainWindow, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QFrame, QComboBox, QSlider, QLineEdit, QMessageBox, QColorDialog, QScrollArea, QGridLayout)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink
 
-from account_visual import AccountVisual
+from account_visual import AccountVisual, icon
 
 ROOT = Path(__file__).resolve().parent
 STYLE = '''
 QWidget { color:#d8e0ec; font-family:"Segoe UI", "Arial"; font-size:13px; }
 QMainWindow, QWidget#shell, QWidget#scrollBody, QWidget#scrollViewport { background:#0e1923; }
 QWidget#installer { background:#181818; }
-QFrame#title, QFrame#footer { background:#202c38; border:1px solid #405064; }
+QFrame#title, QFrame#footer { background:#172b3d; border:1px solid #41566b; }
+QWidget#mainNav { background:#0d1c2a; border-bottom:1px solid #40566a; }
+QPushButton#discordShortcut { background:transparent; border:0; padding:3px; }
+QPushButton#licenseShortcut { background:transparent; border:1px solid #41566b; border-radius:8px; padding:5px 14px; font-size:13px; }
+QFrame#titleDivider { background:#506174; }
 QPushButton { background:#192631; border:1px solid #4a5969; border-radius:7px; padding:4px 10px; }
 QPushButton:hover { background:#283f52; border-color:#55b9fa; }
 QPushButton:checked { background:#203c50; border:1px solid #38b4ef; color:#eef7ff; }
 QPushButton#primary { background:#43b3f7; color:#072036; border:1px solid #70c9fb; font-weight:600; padding:8px 15px; }
-QPushButton#nav { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; padding:9px 6px 7px; color:#b4bdca; }
-QPushButton#nav:checked { border-bottom:3px solid #48baff; color:#eef4fb; }
+QPushButton#nav { background:transparent; border:0; border-right:1px solid #31465a; border-bottom:3px solid transparent; border-radius:0; padding:11px 3px 8px; color:#dbe4ef; font-size:12px; }
+QPushButton#nav:checked { border-bottom:3px solid #38c3fb; color:#ffffff; }
 QPushButton#plain { background:transparent; border:0; color:#aeb9ca; }
 QLabel#heading { font-size:21px; font-weight:600; }
 QLabel#muted { color:#a7b4c5; font-size:12px; }
@@ -140,12 +144,25 @@ class Preview(QMainWindow):
         QMessageBox.information(self,'Precision AI — Preview',text)
 
     def titlebar(self, installer=False):
-        w=QFrame(); w.setObjectName('title'); w.setFixedHeight(42); l=QHBoxLayout(w); l.setContentsMargins(14,4,10,4)
+        w=QFrame(); w.setObjectName('title'); w.setFixedHeight(44)
+        l=QHBoxLayout(w); l.setContentsMargins(14,3,12,3); l.setSpacing(12)
         if installer:
-            w.setStyleSheet('QFrame#title { background:#131313; border-bottom:1px solid #5a809c; }');l.addWidget(label('Precision AI','heading'))
+            w.setStyleSheet('QFrame#title { background:#131313; border-bottom:1px solid #5a809c; }')
+            l.addWidget(label('Precision AI','heading'))
+        else:
+            brand=QLabel('PRECISION AI')
+            brand.setStyleSheet('color:#f2f7ff;font-family:"Segoe UI",Arial;font-size:23px;font-weight:800;letter-spacing:1px;')
+            l.addWidget(brand)
         l.addStretch()
-        if not installer:l.addWidget(button('License',lambda:self.stack.setCurrentWidget(self.license)))
-        l.addWidget(button('−',self.showMinimized,'plain')); l.addWidget(button('×',self.close,'plain'))
+        if not installer:
+            discord=button('',lambda:self.notice('Discord support link has not been configured in this preview.'),'discordShortcut')
+            discord.setIcon(icon('Discord','#f1f6ff'));discord.setIconSize(QSize(26,26))
+            discord.setToolTip('Discord support')
+            l.addWidget(discord)
+            divider=QFrame();divider.setObjectName('titleDivider');divider.setFixedSize(1,23);l.addWidget(divider)
+            l.addWidget(button('License',lambda:self.stack.setCurrentWidget(self.license),'licenseShortcut'))
+        l.addWidget(button('−',self.showMinimized,'plain'))
+        l.addWidget(button('×',self.close,'plain'))
         w.mousePressEvent=self.drag_start; w.mouseMoveEvent=self.drag_move
         return w
 
@@ -182,7 +199,8 @@ class Preview(QMainWindow):
 
     def build_main(self):
         w=QWidget();w.setObjectName('shell');l=QVBoxLayout(w);l.setContentsMargins(0,0,0,0);l.setSpacing(0);l.addWidget(self.titlebar())
-        nav=QWidget();n=QGridLayout(nav);n.setContentsMargins(8,3,8,3);n.setHorizontalSpacing(8);n.setVerticalSpacing(0);self.nav_layout=n; self.tabs=[]; self.pages=QStackedWidget()
+        nav=QWidget();nav.setObjectName('mainNav');n=QGridLayout(nav);n.setContentsMargins(0,0,0,0);n.setHorizontalSpacing(0);n.setVerticalSpacing(0);self.nav_layout=n; self.tabs=[]; self.pages=QStackedWidget()
+        for column in range(5):n.setColumnStretch(column,1)
         for i,text in enumerate(['DASHBOARD','CONFIGURATIONS','INPUT SUPPORT','ACCOUNT','SETTINGS']):
             b=button(text,name='nav');b.setCheckable(True);b.clicked.connect(lambda checked=False,i=i:self.navigate(i));n.addWidget(b,0,i);self.tabs.append(b)
         l.addWidget(nav);self.pages.addWidget(self.scroll_page(self.build_customer_dashboard()));self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_input()));self.account_visual=AccountVisual();self.pages.addWidget(self.account_visual);self.pages.addWidget(self.scroll_page(self.build_settings()));l.addWidget(self.pages,1)
