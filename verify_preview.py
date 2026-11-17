@@ -11,7 +11,21 @@ from main import Preview, STYLE, ROOT
 
 app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE)
 w=Preview(animations=False);notices=[];w.notice=lambda text='Preview only':notices.append(text);w.show();app.processEvents()
-results={}
+assert (w.width(),w.height())==(750,500)
+results={'default_window_size':'750 x 500'}
+for width,height in [(420,850),(1000,400),(750,500)]:
+    w.resize(width,height);app.processEvents();assert (w.width(),w.height())==(width,height)
+    for b in w.tabs:
+        QTest.mouseClick(b, __import__('PySide6.QtCore',fromlist=['Qt']).Qt.MouseButton.LeftButton)
+        assert b.isChecked()
+results['narrow_tall_and_wide_short_resize']='PASS'
+w.navigate(4);app.processEvents()
+settings_scroll=w.pages.widget(4);assert settings_scroll.verticalScrollBar().maximum()>0
+settings_scroll.verticalScrollBar().setValue(settings_scroll.verticalScrollBar().maximum())
+assert settings_scroll.verticalScrollBar().value()>0
+settings_scroll.verticalScrollBar().setValue(0)
+results['internal_scroll']='PASS'
+
 for i,b in enumerate(w.tabs):
     b.click();app.processEvents();assert w.pages.currentIndex()==i and b.isChecked()
 results['five_tabs']='PASS'

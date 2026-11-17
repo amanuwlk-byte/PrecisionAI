@@ -1,4 +1,7 @@
 {
+  "default_window_size": "750 x 500",
+  "narrow_tall_and_wide_short_resize": "PASS",
+  "internal_scroll": "PASS",
   "five_tabs": "PASS",
   "two_input_and_two_settings_pages": "PASS",
   "controls_and_navigation_persistence": "PASS",

@@ -32,13 +32,13 @@ Subsequent launches can run `.venv\Scripts\python.exe main.py` directly, without
 
 ## Design and assets
 
-The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. No new Dashboard or Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. Black letterboxing can appear to preserve their aspect ratios. Both supplied videos contain video only, with no audio stream.
+The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. Resizing uses the operating system’s native edge and corner resize operation on the frameless window. No new Dashboard or Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. Black letterboxing can appear to preserve their aspect ratios. Both supplied videos contain video only, with no audio stream.
 
 ## Verification
 
 Run in the provided Linux environment with Qt's offscreen platform. `verification/results.json` records passing checks for all tabs, both Input pages, both Settings pages, arrows, control persistence, supporting navigation, Debug subtabs/sessions, original video decoding, and the welcome → main / close → goodbye lifecycle. The original videos decoded 78 and 58 frames respectively and reached EndOfMedia. SHA-256 hashes are in the results file. Screenshots of each page are included under `verification/`.
 
-Windows execution has **not** been tested in this environment. Windows instructions above use the same pinned Qt version tested on Linux. Display at 100% scaling with at least 1200 × 800 logical screen space is recommended.
+Windows execution has **not** been tested in this environment. Windows instructions above use the same pinned Qt version tested on Linux. The window opens at **750 × 500 logical pixels**. Drag any edge or corner to resize it (minimum 420 × 320). At higher Windows display scaling, the physical pixel size follows the OS scale. Main tabs wrap on narrow windows. Content pages scroll internally when needed, including horizontally at narrow widths; the main navigation and bottom action bar stay visible. Smaller typography and spacing keep the compact layout usable. Existing Input Support and Settings page arrows remain available within their pages.
 
 To repeat automated checks:
 
