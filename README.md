@@ -1,6 +1,6 @@
 # Precision AI — temporary desktop preview
 
-Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. All eight reference JPGs and the two original MOVs are included in `assets/`. The older tuning screenshot is reference only: Configurations and Account are empty; the existing Customer Dashboard now appears in the main Dashboard tab.
+Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. All eight reference JPGs and the two original MOVs are included in `assets/`. The older tuning screenshot is reference only: Configurations is empty; Account shows its approved visual layout; the existing Customer Dashboard now appears in the main Dashboard tab.
 
 ## Windows launch
 
@@ -21,7 +21,7 @@ Subsequent launches can run `.venv\Scripts\python.exe main.py` directly, without
 
 ## Click-through behavior
 
-- All five main tabs connect. Configurations and Account intentionally have no content; Account is reserved for the design still being discussed.
+- All five main tabs connect. Configurations intentionally has no content. Account now displays the approved visual design.
 - Input Support has two pages, working wrapping arrows, driver/API selection, and the supplied segmented selectors. No Macro profiles row.
 - The main Dashboard contains the unchanged Customer Dashboard layout, with Dashboard, Orders, Subscriptions, Tickets, and Logout menu selections. The right side stays empty. The displayed email is the fictitious `customer01@example.com`; Logout displays a preview notice.
 - Settings has General and Debug, with working arrows. Toggles, accent swatches (including custom color), language/model selectors, and FPS slider respond. Settings persist while navigating within this run. The model choices are illustrative placeholders, not loaded models. Accent selection changes the selected swatch and name; the authoritative navy shell stays navy.
@@ -32,7 +32,7 @@ Subsequent launches can run `.venv\Scripts\python.exe main.py` directly, without
 
 ## Design and assets
 
-The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. Resizing uses the operating system’s native edge and corner resize operation on the frameless window. The original Customer Dashboard content has been moved from Account into Dashboard; the Account tab is blank for its future design. No new Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. The animation surface fits the full original frame without stretching or cropping. Spare space is filled with the decoded video’s own edge color, blending the side or top/bottom margins into the same dark background instead of adding black player bars. This also adapts when the window is resized. Both supplied videos contain video only, with no audio stream.
+The Account avatar photo is displayed from the user-supplied cover/avatar reference; its indigo cover is a visual placeholder. The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. Resizing uses the operating system’s native edge and corner resize operation on the frameless window. The original Customer Dashboard content has been moved from Account into Dashboard; the Account tab displays the approved sidebar, cover and circular avatars, Overview, Personal details, Security, Account details, Connections, compact password notice, and Save Changes / Reset Changes buttons. Account-specific controls are presentation only: no editing, saving, resetting, warnings, sidebar navigation, authentication, verification, connections, or device actions have been wired. These behaviors await the user’s separate logic requirements. No new Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. The animation surface fits the full original frame without stretching or cropping. Spare space is filled with the decoded video’s own edge color, blending the side or top/bottom margins into the same dark background instead of adding black player bars. This also adapts when the window is resized. Both supplied videos contain video only, with no audio stream.
 
 ## Verification
 

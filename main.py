@@ -6,6 +6,8 @@ from PySide6.QtGui import QColor, QPixmap, QPalette, QImage, QPainter
 from PySide6.QtWidgets import (QApplication, QWidget, QMainWindow, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QFrame, QComboBox, QSlider, QLineEdit, QMessageBox, QColorDialog, QScrollArea, QGridLayout)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink
 
+from account_visual import AccountVisual
+
 ROOT = Path(__file__).resolve().parent
 STYLE = '''
 QWidget { color:#d8e0ec; font-family:"Segoe UI", "Arial"; font-size:13px; }
@@ -183,7 +185,7 @@ class Preview(QMainWindow):
         nav=QWidget();n=QGridLayout(nav);n.setContentsMargins(8,3,8,3);n.setHorizontalSpacing(8);n.setVerticalSpacing(0);self.nav_layout=n; self.tabs=[]; self.pages=QStackedWidget()
         for i,text in enumerate(['DASHBOARD','CONFIGURATIONS','INPUT SUPPORT','ACCOUNT','SETTINGS']):
             b=button(text,name='nav');b.setCheckable(True);b.clicked.connect(lambda checked=False,i=i:self.navigate(i));n.addWidget(b,0,i);self.tabs.append(b)
-        l.addWidget(nav);self.pages.addWidget(self.scroll_page(self.build_customer_dashboard()));self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_input()));self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_settings()));l.addWidget(self.pages,1)
+        l.addWidget(nav);self.pages.addWidget(self.scroll_page(self.build_customer_dashboard()));self.pages.addWidget(QWidget());self.pages.addWidget(self.scroll_page(self.build_input()));self.account_visual=AccountVisual();self.pages.addWidget(self.account_visual);self.pages.addWidget(self.scroll_page(self.build_settings()));l.addWidget(self.pages,1)
         foot=QFrame();foot.setObjectName('footer');f=QHBoxLayout(foot);f.setContentsMargins(12,9,12,9)
         inactive=label('●  INACTIVE');inactive.setStyleSheet('color:#9caec5; border:1px solid #405064; border-radius:7px;padding:4px 8px;');f.addWidget(inactive);f.addStretch();f.addWidget(button('Reset All',self.reset_all,'plain'));f.addWidget(button('Apply Settings',lambda:self.notice('Preview settings applied for this session. No drivers, system settings, or backend services were changed.'),'primary'));l.addWidget(foot)
         self.navigate(0);return w

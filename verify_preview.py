@@ -29,13 +29,17 @@ results['internal_scroll']='PASS'
 for i,b in enumerate(w.tabs):
     b.click();app.processEvents();assert w.pages.currentIndex()==i and b.isChecked()
 results['five_tabs']='PASS'
-assert w.pages.widget(1).layout() is None and w.pages.widget(3).layout() is None
+assert w.pages.widget(1).layout() is None
+assert w.pages.widget(3) is w.account_visual
+assert [b.text() for b in w.account_visual.sidebar_buttons]==["Profile","Downloads","Community","Referrals","Settings","Support"]
+assert w.account_visual.save_button.receivers("2clicked(bool)")==0
+assert w.account_visual.reset_button.receivers("2clicked(bool)")==0
 from PySide6.QtWidgets import QLabel
 dashboard_text=[x.text() for x in w.pages.widget(0).findChildren(QLabel)]
 assert 'Customer Dashboard' in dashboard_text
 assert 'Logged in as customer01@example.com' in dashboard_text
 assert not any('gmail.com' in x for x in dashboard_text)
-results['customer_dashboard_moved_and_account_empty']='PASS'
+results['customer_dashboard_and_visual_only_account']='PASS'
 for stack in [w.input_pages,w.settings_pages]:
     for i in [1,0]:stack.pager.right.click();app.processEvents();assert stack.currentIndex()==i
     stack.pager.left.click();assert stack.currentIndex()==1;stack.pager.left.click();assert stack.currentIndex()==0
