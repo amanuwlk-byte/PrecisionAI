@@ -60,7 +60,7 @@ for name,screen in [('license',w.license),('support',w.support)]:w.stack.setCurr
 # Real QMediaPlayer decode: collect frames and require EndOfMedia for each original.
 w.stack.setCurrentWidget(w.movie)
 for filename in ['9-PrecisionAI_Welcome_Animation_Fixed.mov','10-PrecisionAI_Goodbye_Exact_Animation.mov']:
-    frames=[];statuses=[];errors=[];loop=QEventLoop()
+    frames=[];statuses=[];errors=[];surface_checks=[];loop=QEventLoop()
     def frame(f):
         if f.isValid():frames.append(f.startTime())
     def status(s):
@@ -69,10 +69,20 @@ for filename in ['9-PrecisionAI_Welcome_Animation_Fixed.mov','10-PrecisionAI_Goo
     def error(e,msg):errors.append(msg);loop.quit()
     sink=w.movie.videoSink();sink.videoFrameChanged.connect(frame);w.player.mediaStatusChanged.connect(status);w.player.errorOccurred.connect(error)
     from PySide6.QtCore import QUrl
-    w.player.setSource(QUrl.fromLocalFile(str(ROOT/'assets'/filename)));w.player.play();QTimer.singleShot(12000,loop.quit);loop.exec()
+    w.movie.clear();w.stack.setCurrentWidget(w.movie)
+    def check_surface():
+        assert not w.movie._image.isNull()
+        shot=w.movie.grab().toImage()
+        edge=w.movie._image.pixelColor(0,0)
+        for x,y in [(0,0),(shot.width()-1,0),(0,shot.height()-1),(shot.width()-1,shot.height()-1)]:
+            assert shot.pixelColor(x,y)==edge, (filename,shot.pixelColor(x,y).name(),edge.name())
+        w.grab().save(str(shots/('welcome.png' if filename.startswith('9-') else 'goodbye.png')))
+        surface_checks.append(True)
+    w.player.setSource(QUrl.fromLocalFile(str(ROOT/'assets'/filename)));w.player.play();QTimer.singleShot(600,check_surface);QTimer.singleShot(12000,loop.quit);loop.exec()
     assert not errors,errors
+    assert surface_checks==[True],(filename,surface_checks)
     assert frames and QMediaPlayer.MediaStatus.EndOfMedia in statuses,(filename,len(frames),statuses)
-    results[filename]={'decoded_frames':len(frames),'end_of_media':True,'sha256':hashlib.sha256((ROOT/'assets'/filename).read_bytes()).hexdigest()}
+    results[filename]={'matched_video_background':True,'decoded_frames':len(frames),'end_of_media':True,'sha256':hashlib.sha256((ROOT/'assets'/filename).read_bytes()).hexdigest()}
     sink.videoFrameChanged.disconnect(frame);w.player.mediaStatusChanged.disconnect(status);w.player.errorOccurred.disconnect(error)
 w.animations=True;w.play_movie(False)
 QTest.qWait(3500);assert w.stack.currentWidget()==w.main

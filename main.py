@@ -2,10 +2,9 @@
 import sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl, QTimer, QEvent
-from PySide6.QtGui import QColor, QPixmap, QPalette
+from PySide6.QtGui import QColor, QPixmap, QPalette, QImage, QPainter
 from PySide6.QtWidgets import (QApplication, QWidget, QMainWindow, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QFrame, QComboBox, QSlider, QLineEdit, QMessageBox, QColorDialog, QScrollArea, QGridLayout)
-from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
-from PySide6.QtMultimediaWidgets import QVideoWidget
+from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink
 
 ROOT = Path(__file__).resolve().parent
 STYLE = '''
@@ -51,6 +50,40 @@ def button(text, fn=None, name=None):
     if fn:w.clicked.connect(fn)
     return w
 
+class AnimationSurface(QWidget):
+    """Fit original frames over their own edge color, without black player bars."""
+    def __init__(self):
+        super().__init__()
+        self._sink=QVideoSink(self)
+        self._sink.videoFrameChanged.connect(self.accept_frame)
+        self.clear()
+
+    def videoSink(self):
+        return self._sink
+
+    def clear(self):
+        self._image=QImage()
+        self._background=QColor('#111011')
+        self.update()
+
+    def accept_frame(self,frame):
+        if not frame.isValid():return
+        image=frame.toImage()
+        if image.isNull():return
+        self._image=image
+        # Sampling at runtime also follows decoder color differences across OSes.
+        self._background=image.pixelColor(0,0)
+        self.update()
+
+    def paintEvent(self,event):
+        painter=QPainter(self)
+        painter.fillRect(self.rect(),self._background)
+        if not self._image.isNull():
+            fitted=self._image.size().scaled(self.size(),Qt.AspectRatioMode.KeepAspectRatio)
+            target=self.rect();target.setSize(fitted);target.moveCenter(self.rect().center())
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawImage(target,self._image)
+
 class Preview(QMainWindow):
     def __init__(self, animations=True):
         super().__init__(); self.setWindowTitle('Precision AI — Desktop Preview'); self.resize(750,500); self.setMinimumSize(420,320)
@@ -60,8 +93,8 @@ class Preview(QMainWindow):
         self.main=self.build_main(); self.stack.addWidget(self.main)
         self.license=self.build_support(False); self.support=self.build_support(True)
         self.license=self.scroll_page(self.license);self.support=self.scroll_page(self.support);self.stack.addWidget(self.license); self.stack.addWidget(self.support)
-        self.movie=QVideoWidget(); self.movie.setStyleSheet('background:black'); self.stack.addWidget(self.movie)
-        self.player=QMediaPlayer(self); self.audio=QAudioOutput(self); self.player.setAudioOutput(self.audio); self.player.setVideoOutput(self.movie)
+        self.movie=AnimationSurface(); self.stack.addWidget(self.movie)
+        self.player=QMediaPlayer(self); self.audio=QAudioOutput(self); self.player.setAudioOutput(self.audio); self.player.setVideoSink(self.movie.videoSink())
         self.player.mediaStatusChanged.connect(self.media_status); self.player.errorOccurred.connect(self.media_error)
         for child in self.findChildren(QWidget):child.setMouseTracking(True)
         if animations:
@@ -280,7 +313,7 @@ class Preview(QMainWindow):
     def play_movie(self,goodbye):
         self.exiting=goodbye; filename='10-PrecisionAI_Goodbye_Exact_Animation.mov' if goodbye else '9-PrecisionAI_Welcome_Animation_Fixed.mov';path=ROOT/'assets'/filename
         if not path.exists():self.media_error(None,'Missing video: '+filename);return
-        self.stack.setCurrentWidget(self.movie);self.player.setSource(QUrl.fromLocalFile(str(path)));self.player.play()
+        self.movie.clear();self.stack.setCurrentWidget(self.movie);self.player.setSource(QUrl.fromLocalFile(str(path)));self.player.play()
     def media_status(self,status):
         if status==QMediaPlayer.MediaStatus.EndOfMedia:
             self.player.stop()

@@ -8,11 +8,13 @@
   "support_navigation": "PASS",
   "debug_subtabs_and_simulated_sessions": "PASS",
   "9-PrecisionAI_Welcome_Animation_Fixed.mov": {
+    "matched_video_background": true,
     "decoded_frames": 78,
     "end_of_media": true,
     "sha256": "7b6484abc385dff8ff1fd364ac8562a75ee4ee6db8a2eb5683d6392c4b727a5a"
   },
   "10-PrecisionAI_Goodbye_Exact_Animation.mov": {
+    "matched_video_background": true,
     "decoded_frames": 58,
     "end_of_media": true,
     "sha256": "086cf72099f13aa617811ccb9fe9c03b9d98b1447980f4a91601794de64b34c3"
