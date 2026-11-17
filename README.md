@@ -1,0 +1,49 @@
+# Precision AI — temporary desktop preview
+
+Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. All eight reference JPGs and the two original MOVs are included in `assets/`. The older tuning screenshot is reference only: Dashboard and Configurations are empty.
+
+## Windows launch
+
+1. Install **64-bit Python 3.12** with the Python launcher (`py`) enabled.
+2. Extract the entire ZIP to a local folder, for example `C:\PrecisionAI-preview`. Do not run inside the ZIP.
+3. Double-click **Launch-Preview.bat**. On the first launch, an internet connection is required to download PySide6 into the local `.venv` folder.
+4. The welcome video plays, then the main window opens. Drag the title bar to move the window. The × button plays the goodbye video and closes the app.
+
+Equivalent commands in Windows Command Prompt, from the extracted project directory:
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe main.py
+```
+
+Subsequent launches can run `.venv\Scripts\python.exe main.py` directly, without reinstalling dependencies. For design inspection without animations: `.venv\Scripts\python.exe main.py --no-animation`.
+
+## Click-through behavior
+
+- All five main tabs connect. Dashboard and Configurations intentionally have no content.
+- Input Support has two pages, working wrapping arrows, driver/API selection, and the supplied segmented selectors. No Macro profiles row.
+- Account selections highlight Dashboard, Orders, Subscriptions, Tickets, or Logout; the right side stays empty. Logout displays a preview notice.
+- Settings has General and Debug, with working arrows. Toggles, accent swatches (including custom color), language/model selectors, and FPS slider respond. Settings persist while navigating within this run. The model choices are illustrative placeholders, not loaded models. Accent selection changes the selected swatch and name; the authoritative navy shell stays navy.
+- Debug has the three reference subtabs (including the reference's “Neutral network” label). Start/Stop and Clear change the simulated preview. Save/Open/Delete operate on one session held in memory. No audit files are written.
+- License opens License Active. Support details opens the supplied supporting screen. Continue and Back to Dashboard return to the empty Dashboard; the Support Details back arrow returns to the main window. The left artwork areas are blank black, as requested.
+- Copy support details copies clearly marked **simulated reference data** to the clipboard. Version, license, device ID, account email, and dates reproduce reference content; they do not represent a real account or authorization.
+- Apply, Uninstall, Import, console, portal, update, removal, folder, export, and logout actions display preview notices. No drivers, startup/tray registration, screen capture, AI, subscriptions, accounts, or external services are touched. Settings and sessions reset when the app is restarted.
+
+## Design and assets
+
+The navy shell and controls are rebuilt as native clickable Qt widgets from the screenshots, with Segoe UI preferred on Windows. This is a visual reconstruction, not an original-source or pixel-identical implementation; font metrics and native selectors can vary by OS. No new Dashboard or Configuration design, branding, or backend was added. The License Active shield uses a crop directly from the supplied screenshot. The videos are played with their original bytes, aspect ratios, and durations; they have not been converted or edited. Black letterboxing can appear to preserve their aspect ratios. Both supplied videos contain video only, with no audio stream.
+
+## Verification
+
+Run in the provided Linux environment with Qt's offscreen platform. `verification/results.json` records passing checks for all tabs, both Input pages, both Settings pages, arrows, control persistence, supporting navigation, Debug subtabs/sessions, original video decoding, and the welcome → main / close → goodbye lifecycle. The original videos decoded 78 and 58 frames respectively and reached EndOfMedia. SHA-256 hashes are in the results file. Screenshots of each page are included under `verification/`.
+
+Windows execution has **not** been tested in this environment. Windows instructions above use the same pinned Qt version tested on Linux. Display at 100% scaling with at least 1200 × 800 logical screen space is recommended.
+
+To repeat automated checks:
+
+```bat
+.venv\Scripts\python.exe verify_preview.py
+```
+
+The verification script uses an offscreen Qt window, exercises the actual widgets, renders screenshots, and decodes both original MOV files. It does not contact a backend.
