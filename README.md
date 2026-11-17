@@ -1,6 +1,6 @@
 # Precision AI — temporary desktop preview
 
-Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. All eight reference JPGs and the two original MOVs are included in `assets/`. The older tuning screenshot is reference only: Configurations is empty; Account shows its approved visual layout; the existing Customer Dashboard now appears in the main Dashboard tab.
+Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. The two JPEGs referenced by the UI are provisional placeholders pending approval. The two MOVs used by the preview are included in `assets/`. The older tuning screenshot is reference only: Configurations is empty; Account shows its approved visual layout; the existing Customer Dashboard now appears in the main Dashboard tab.
 
 ## Windows launch
 
@@ -47,3 +47,7 @@ To repeat automated checks:
 ```
 
 The verification script uses an offscreen Qt window, exercises the actual widgets, renders screenshots, and decodes both original MOV files. It does not contact a backend.
+
+## Laptop handoff
+
+See `docs/LAPTOP_SETUP.md` for a fresh Windows development setup and `docs/migration-review/` for the inventory, current state, boundaries and remaining decisions. The PC-only backend and models are not part of this UI preview repository. This is not a customer installer.
