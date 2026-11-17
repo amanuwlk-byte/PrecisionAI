@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl, QTimer, QEvent
-from PySide6.QtGui import QColor, QPixmap, QPalette, QImage, QPainter
+from PySide6.QtGui import QColor, QPixmap, QPalette, QImage, QPainter, QIcon
 from PySide6.QtWidgets import (QApplication, QWidget, QMainWindow, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QFrame, QComboBox, QSlider, QLineEdit, QMessageBox, QColorDialog, QScrollArea, QGridLayout)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink
 
@@ -88,7 +88,7 @@ class AnimationSurface(QWidget):
 
 class Preview(QMainWindow):
     def __init__(self, animations=True):
-        super().__init__(); self.setWindowTitle('Precision AI — Desktop Preview'); self.resize(750,500); self.setMinimumSize(420,320)
+        super().__init__(); self.setWindowTitle('Precision AI — Desktop Preview'); self.setWindowIcon(QIcon(str(ROOT/'assets'/'precision-ai.ico'))); self.resize(750,500); self.setMinimumSize(420,320)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
         self.allow_close=False; self.exiting=False; self.animations=animations; self.groups=[]; self.defaults=[]; self.drag_offset=None
         self.stack=QStackedWidget(); self.setCentralWidget(self.stack); self.setMouseTracking(True); QApplication.instance().installEventFilter(self)
@@ -330,6 +330,23 @@ class Preview(QMainWindow):
         event.ignore()
         if not self.exiting:self.player.stop();self.play_movie(True)
 
+def configure_windows_identity():
+    if sys.platform!='win32':return
+    # Windows uses this identity to group our window independently from Python.
+    import ctypes
+    from ctypes import wintypes
+    try:
+        shell=ctypes.WinDLL('shell32',use_last_error=True)
+        set_id=shell.SetCurrentProcessExplicitAppUserModelID
+        set_id.argtypes=[wintypes.LPCWSTR];set_id.restype=ctypes.c_long
+        result=set_id('PrecisionAI.DesktopPreview')
+        if result!=0:print(f'Windows app identity could not be set: {result}',file=sys.stderr)
+    except OSError as error:
+        print(f'Windows app identity could not be set: {error}',file=sys.stderr)
+
 def main():
-    app=QApplication(sys.argv);app.setStyle('Fusion');app.setStyleSheet(STYLE);window=Preview('--no-animation' not in sys.argv);window.show();sys.exit(app.exec())
+    configure_windows_identity()
+    app=QApplication(sys.argv);app.setApplicationName('Precision AI');app.setOrganizationName('Precision AI')
+    app.setWindowIcon(QIcon(str(ROOT/'assets'/'precision-ai.ico')))
+    app.setStyle('Fusion');app.setStyleSheet(STYLE);window=Preview('--no-animation' not in sys.argv);window.show();sys.exit(app.exec())
 if __name__=='__main__':main()

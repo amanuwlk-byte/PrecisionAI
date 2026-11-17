@@ -51,3 +51,7 @@ The verification script uses an offscreen Qt window, exercises the actual widget
 ## Laptop handoff
 
 See `docs/LAPTOP_SETUP.md` for a fresh Windows development setup and `docs/migration-review/` for the inventory, current state, boundaries and remaining decisions. The PC-only backend and models are not part of this UI preview repository. This is not a customer installer.
+
+## Application icon
+
+The preview uses `assets/precision-ai.ico` for its window/taskbar icon and sets the Windows AppUserModelID `PrecisionAI.DesktopPreview` before creating the Qt application. The icon is taken from the existing welcome-video brain artwork, with 16/24/32/48/64/128/256-pixel ICO entries. The original video is unchanged. Qt icon loading was checked on Linux; Windows taskbar grouping must be checked on Windows. Future packaged EXE and shortcut builds should embed/use this same ICO resource; this change does not create an installer or replace the Python executable icon on disk.
