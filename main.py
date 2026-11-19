@@ -366,5 +366,8 @@ def main():
     configure_windows_identity()
     app=QApplication(sys.argv);app.setApplicationName('Precision AI');app.setOrganizationName('Precision AI')
     app.setWindowIcon(QIcon(str(ROOT/'assets'/'precision-ai.ico')))
-    app.setStyle('Fusion');app.setStyleSheet(STYLE);window=Preview('--no-animation' not in sys.argv);window.show();sys.exit(app.exec())
+    app.setStyle('Fusion');app.setStyleSheet(STYLE);window=Preview('--legacy-animation' in sys.argv);window.show();
+    if '--electron-managed' in sys.argv:
+        QTimer.singleShot(0,lambda:print('PRECISION_AI_UI_READY',flush=True))
+    sys.exit(app.exec())
 if __name__=='__main__':main()
