@@ -18,6 +18,36 @@ function splashFile(name) {
   return path.join(root, 'assets', name);
 }
 
+// Animated WebP ANIM.loopCount: 0 = infinite, 1 = play exactly once.
+// Safely repair only the two splash animations in the app's own assets.
+function enforceOneShotWebP(filename) {
+  const filenameOnDisk = splashFile(filename);
+  if (!fs.existsSync(filenameOnDisk)) return;
+  const data = fs.readFileSync(filenameOnDisk);
+  if (data.toString('ascii', 0, 4) !== 'RIFF' ||
+      data.toString('ascii', 8, 12) !== 'WEBP') {
+    console.error('Invalid animated WebP:', filename);
+    return;
+  }
+  let offset = 12;
+  while (offset + 8 <= data.length) {
+    const tag = data.toString('ascii', offset, offset + 4);
+    const length = data.readUInt32LE(offset + 4);
+    if (length > data.length - offset - 8) break;
+    if (tag === 'ANIM' && length >= 6) {
+      const loopAt = offset + 12;
+      if (data.readUInt16LE(loopAt) !== 1) {
+        data.writeUInt16LE(1, loopAt);
+        try { fs.writeFileSync(filenameOnDisk, data); }
+        catch (error) { console.error('Cannot set WebP to one-shot:', error); }
+      }
+      return;
+    }
+    offset += 8 + length + (length & 1);
+  }
+  console.error('Missing ANIM chunk:', filename);
+}
+
 function closeSplash() {
   if (splash && !splash.isDestroyed()) splash.destroy();
   splash = null;
@@ -112,6 +142,8 @@ function startOutro() {
 }
 
 app.whenReady().then(() => {
+  enforceOneShotWebP('precision-ai-assemble.webp');
+  enforceOneShotWebP('precision-ai-disassemble.webp');
   // Only the splash renderer may report animation completion.
   ipcMain.on('precision-splash-done', (event, mode) => {
     if (!splash || splash.isDestroyed() || event.sender !== splash.webContents) return;
