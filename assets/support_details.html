@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Precision AI</title>
+<link rel="stylesheet" href="precision-ui.css">
+<style>
+.win{width:749px;height:494px}
+.title{height:38px;border-bottom:1px solid var(--line)}
+.brand{left:20px;line-height:38px}
+.ctl{top:12px}
+.left{top:38px;height:454px}
+.right{top:38px;height:454px}
+
+.back{left:33px;top:28px}
+.h{left:77px;top:28px}
+.sub{left:33px;top:72px}
+.card{left:33px;top:109px;height:168px}
+.btn{top:297px}
+.primary{left:33px;top:363px}
+.foot{left:0;top:416px;line-height:normal}
+</style>
+</head>
+<body>
+<div class="win">
+
+  <div class="title">
+    <div class="brand">Precision AI</div>
+    <button class="ctl" data-action="minimize" style="left:682px" aria-label="Minimize"><svg viewBox="0 0 14 14"><path d="M2 7h10"/></svg></button>
+    <button class="ctl" data-action="close" style="left:715px" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  </div>
+
+  <div class="left"></div>
+
+  <div class="right">
+    <button class="abs back" data-action="back" aria-label="Back"><svg class="ic" viewBox="0 0 14 14"><path d="M12 7H2M6 3L2 7l4 4"/></svg></button>
+    <div class="abs h">SUPPORT DETAILS</div>
+    <div class="abs sub">Share these with support to speed things up.</div>
+
+    <div class="abs card">
+      <div class="row"><span class="k">App version</span><span class="v" id="app-version">3.2.1</span></div>
+      <div class="row"><span class="k">Status</span><span class="v" id="status">AUTHORIZED</span></div>
+      <div class="row"><span class="k">License</span><span class="v" id="license">01a0-••••-••••-a917</span></div>
+      <div class="row"><span class="k">Device ID</span><span class="v" id="device-id">c654bb07-da47-6387-d32a-...</span></div>
+      <div class="row"><span class="k">Last check</span><span class="v" id="last-check">2026-11-16 23:45:09</span></div>
+    </div>
+
+    <button class="abs btn" data-action="check-updates" style="left:33px">
+      <svg class="ic" viewBox="0 0 14 14"><path d="M12 6.5A5 5 0 0 0 3.2 3.8L2 5M2 2v3h3M2 7.5A5 5 0 0 0 10.8 10.2L12 9M12 12V9H9"/></svg>Check for updates
+    </button>
+    <button class="abs btn" data-action="client-portal" style="left:207px">
+      Client portal<svg class="ic" viewBox="0 0 14 14"><path d="M8 2h4v4M12 2L6.5 7.5M10 8v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg>
+    </button>
+
+    <button class="abs primary" data-action="copy-support-details">
+      <svg class="ic" viewBox="0 0 14 14"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.5"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg>Copy support details
+    </button>
+
+    <div class="abs foot">
+      <button data-action="request-removal">Request removal in portal</button><i></i><button data-action="exit">Exit application</button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

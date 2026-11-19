@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Precision AI Dashboard</title>
+  <style>
+    :root {
+      --bg-outer: #eef1f5;
+      --strip-bg: #161b22;
+      --body-bg: #0d1117;
+      --tab-active-bg: #0d1117;
+      --tab-hover-bg: rgba(255, 255, 255, 0.06);
+      --border-color: #21262d;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --accent-green: #2ea043;
+      --chrome-spring: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-window {
+      width: 100%;
+      max-width: 1120px;
+      background-color: var(--body-bg);
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-strip {
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      height: 38px;
+      background-color: var(--strip-bg);
+      padding: 0;
+      user-select: none;
+    }
+
+    .tabs-container {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 10px;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-right: 1px solid var(--border-color);
+      background-color: var(--strip-bg);
+      z-index: 1;
+      will-change: transform;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .tab:last-child {
+      border-right: none;
+    }
+
+    .tab:not(.active):hover {
+      background-color: var(--tab-hover-bg);
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      background-color: var(--tab-active-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      z-index: 3;
+    }
+
+    .tab.dragging {
+      z-index: 10 !important;
+      cursor: grabbing;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: none !important;
+    }
+
+    .tab-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn.starred {
+      color: #e3b341;
+    }
+
+    .viewport {
+      min-height: 360px;
+      background-color: var(--body-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .viewport h1 {
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .viewport p {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .widgets-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .widgets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 720px;
+    }
+
+    .widget-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #161b22;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .widget-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+    }
+
+    .widget-pill.on .dot {
+      background-color: var(--accent-green);
+    }
+
+    .widget-pill span.state {
+      color: var(--text-secondary);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background-color: var(--strip-bg);
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-pill {
+      background-color: var(--body-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-window">
+    <div class="tab-strip">
+      <div class="tabs-container" id="tabsContainer"></div>
+    </div>
+
+    <div class="viewport">
+      <h1 id="pageTitle">Dashboard</h1>
+      <p id="pageDesc">Content for this tab hasn't been added to this design yet.</p>
+
+      <div class="widgets-label">Widgets — Selected by Starred Tabs</div>
+      <div class="widgets-grid" id="widgetsGrid"></div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-group">
+        <div class="footer-pill">Discord | License</div>
+      </div>
+      <div style="text-align: center;">
+        <strong style="color: var(--text-primary);">Precision AI v1.0.0</strong><br>
+        <span style="font-size: 10px;">2026 © Precision AI. All rights reserved.</span>
+      </div>
+      <div class="footer-group">
+        <div class="footer-pill">Language: English</div>
+        <div class="footer-pill"><span class="status-dot"></span> Active</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabsContainer = document.getElementById('tabsContainer');
+    const widgetsGrid = document.getElementById('widgetsGrid');
+    const pageTitle = document.getElementById('pageTitle');
+
+    let tabs = [
+      { id: 1, title: 'Dashboard', starred: false, activeWidget: false },
+      { id: 2, title: 'Aim', starred: true, activeWidget: false },
+      { id: 3, title: 'Visuals', starred: true, activeWidget: false },
+      { id: 4, title: 'Configurations', starred: true, activeWidget: false },
+      { id: 5, title: 'Input', starred: true, activeWidget: false },
+      { id: 6, title: 'Custom Crosshair', starred: true, activeWidget: false },
+      { id: 7, title: 'Account', starred: true, activeWidget: false },
+      { id: 8, title: 'Settings', starred: true, activeWidget: false },
+      { id: 9, title: 'Debug', starred: true, activeWidget: false }
+    ];
+
+    let activeTabId = 1;
+    let dragState = null;
+
+    function renderTabs() {
+      tabsContainer.innerHTML = '';
+
+      tabs.forEach(tab => {
+        const el = document.createElement('div');
+        el.className = `tab ${tab.id === activeTabId ? 'active' : ''}`;
+        el.dataset.id = tab.id;
+        el.innerHTML = `
+          <span class="tab-title">${tab.title}</span>
+          <div class="tab-actions">
+            <button class="tab-btn ${tab.starred ? 'starred' : ''}" data-action="star">${tab.starred ? '★' : '☆'}</button>
+            <button class="tab-btn" data-action="close">×</button>
+          </div>
+        `;
+
+        el.querySelector('[data-action="star"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          tab.starred = !tab.starred;
+          renderWidgets();
+          renderTabs();
+        });
+
+        el.querySelector('[data-action="close"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (tabs.length <= 1) return;
+          const idx = tabs.findIndex(t => t.id === tab.id);
+          tabs = tabs.filter(t => t.id !== tab.id);
+          if (activeTabId === tab.id) {
+            activeTabId = tabs[Math.max(0, idx - 1)].id;
+          }
+          renderTabs();
+          renderWidgets();
+        });
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.tab-btn') || e.button !== 0) return;
+
+          if (activeTabId !== tab.id) {
+            activeTabId = tab.id;
+            updateActiveVisuals();
+          }
+
+          const tabElements = Array.from(tabsContainer.children);
+          const startIndex = tabElements.indexOf(el);
+          const rect = el.getBoundingClientRect();
+          const containerRect = tabsContainer.getBoundingClientRect();
+
+          dragState = {
+            id: tab.id,
+            el,
+            startX: e.clientX,
+            currentIndex: startIndex,
+            tabWidth: rect.width,
+            minDeltaX: containerRect.left - rect.left,
+            maxDeltaX: containerRect.right - rect.right,
+            currentTranslateX: 0
+          };
+
+          el.classList.add('dragging');
+          el.setPointerCapture(e.pointerId);
+        });
+
+        tabsContainer.appendChild(el);
+      });
+
+      updateActiveVisuals();
+    }
+
+    function updateActiveVisuals() {
+      Array.from(tabsContainer.children).forEach(el => {
+        const id = Number(el.dataset.id);
+        el.classList.toggle('active', id === activeTabId);
+      });
+      const current = tabs.find(t => t.id === activeTabId);
+      if (current) {
+        pageTitle.textContent = current.title;
+      }
+    }
+
+    function renderWidgets() {
+      widgetsGrid.innerHTML = '';
+      tabs.forEach(tab => {
+        if (tab.starred && tab.id !== 1) {
+          const pill = document.createElement('div');
+          pill.className = `widget-pill ${tab.activeWidget ? 'on' : ''}`;
+          pill.innerHTML = `
+            <span class="dot"></span>
+            <span>${tab.title}</span>
+            <span class="state">${tab.activeWidget ? 'On' : 'Off'}</span>
+          `;
+          pill.addEventListener('click', () => {
+            tab.activeWidget = !tab.activeWidget;
+            renderWidgets();
+          });
+          widgetsGrid.appendChild(pill);
+        }
+      });
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+
+      const rawDeltaX = e.clientX - dragState.startX;
+      const clampedDeltaX = Math.max(dragState.minDeltaX, Math.min(dragState.maxDeltaX, rawDeltaX));
+
+      dragState.currentTranslateX = clampedDeltaX;
+      dragState.el.style.transform = `translate3d(${clampedDeltaX}px, 0, 0)`;
+
+      const slotOffset = Math.round(clampedDeltaX / dragState.tabWidth);
+      const targetIndex = Math.max(
+        0,
+        Math.min(tabs.length - 1, dragState.currentIndex + slotOffset)
+      );
+
+      if (targetIndex !== dragState.currentIndex) {
+        const tabElements = Array.from(tabsContainer.children);
+        const displacedEl = tabElements[targetIndex];
+
+        const oldRect = displacedEl.getBoundingClientRect();
+
+        const [movedTab] = tabs.splice(dragState.currentIndex, 1);
+        tabs.splice(targetIndex, 0, movedTab);
+
+        if (targetIndex > dragState.currentIndex) {
+          tabsContainer.insertBefore(dragState.el, displacedEl.nextSibling);
+        } else {
+          tabsContainer.insertBefore(dragState.el, displacedEl);
+        }
+
+        const shift = (targetIndex - dragState.currentIndex) * dragState.tabWidth;
+        dragState.startX += shift;
+        dragState.minDeltaX -= shift;
+        dragState.maxDeltaX -= shift;
+        dragState.currentTranslateX -= shift;
+        dragState.el.style.transform = `translate3d(${dragState.currentTranslateX}px, 0, 0)`;
+        dragState.currentIndex = targetIndex;
+
+        const newRect = displacedEl.getBoundingClientRect();
+        const invertX = oldRect.left - newRect.left;
+
+        displacedEl.style.transition = 'none';
+        displacedEl.style.transform = `translate3d(${invertX}px, 0, 0)`;
+
+        requestAnimationFrame(() => {
+          displacedEl.style.transition = 'transform 200ms var(--chrome-spring)';
+          displacedEl.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        renderWidgets();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!dragState) return;
+      const { el } = dragState;
+
+      el.classList.remove('dragging');
+      el.style.transition = 'transform 200ms var(--chrome-spring)';
+      el.style.transform = 'translate3d(0, 0, 0)';
+
+      el.addEventListener('transitionend', () => {
+        el.style.transition = '';
+        el.style.transform = '';
+      }, { once: true });
+
+      dragState = null;
+    });
+
+    renderTabs();
+    renderWidgets();
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Precision AI</title>
+<link rel="stylesheet" href="precision-ui.css">
+<style>
+.win{width:748px;height:497px}
+.title{height:45px;border-bottom:1px solid var(--accent)}
+.brand{left:19px;line-height:44px}
+.ctl{top:15px}
+.left{top:45px;height:451px}
+.right{top:45px;height:451px}
+
+.shield{left:34px;top:26px;width:32px;height:32px;border:1px solid rgba(90,174,234,.38);border-radius:8px;background:rgba(90,174,234,.10);display:flex;align-items:center;justify-content:center}
+.shield svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.h{left:78px;top:26px}
+.sub{left:34px;top:71px}
+.card{left:34px;top:108px;height:112px}
+.link{left:0;width:407px;top:331px}
+.primary{left:34px;top:362px}
+.foot{left:0;top:415px}
+.primary .ic{stroke-width:1.8}
+</style>
+</head>
+<body>
+<div class="win">
+
+  <div class="title">
+    <div class="brand">Precision AI</div>
+    <button class="ctl" data-action="minimize" style="left:680px" aria-label="Minimize"><svg viewBox="0 0 14 14"><path d="M2 7h10"/></svg></button>
+    <button class="ctl" data-action="close" style="left:716px" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  </div>
+
+  <div class="left"></div>
+
+  <div class="right">
+    <div class="abs shield"><svg viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-8.5 15a12 12 0 0 1-8.5-15a12 12 0 0 0 8.5-3"/><path d="M9 12l2 2l4-4"/></svg></div>
+    <div class="abs h">LICENSE ACTIVE</div>
+    <div class="abs sub">The update service reports this build is current.</div>
+
+    <div class="abs card">
+      <div class="row"><span class="k">License</span><span class="v mono" id="license">01a0-••••-••••-a917</span></div>
+      <div class="row"><span class="k">Status</span><span class="v mono" id="status">License active</span></div>
+      <div class="row"><span class="k">App version</span><span class="v mono" id="app-version">3.2.1</span></div>
+    </div>
+
+    <button class="abs link" data-action="back-to-dashboard">Back to Dashboard</button>
+
+    <button class="abs primary" data-action="continue">
+      <svg class="ic" viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4"/></svg>Continue
+    </button>
+
+    <div class="abs foot">
+      <button data-action="support-details">Support details</button><i></i><button data-action="exit">Exit application</button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

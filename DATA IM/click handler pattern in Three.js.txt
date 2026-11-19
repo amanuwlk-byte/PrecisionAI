@@ -1,0 +1,13 @@
+let targetRotY = 0;
+const RIGHT = -Math.PI / 2;
+
+menuItems.forEach(item =>
+  item.addEventListener('click', () => { targetRotY = RIGHT; })
+);
+backButton.addEventListener('click', () => { targetRotY = 0; });
+
+function animate() {
+  requestAnimationFrame(animate);
+  brain.rotation.y += (targetRotY - brain.rotation.y) * 0.06;
+  renderer.render(scene, camera);
+}

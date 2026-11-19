@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Precision AI Dashboard</title>
+  <style>
+    :root {
+      --bg-outer: #eef1f5;
+      --strip-bg: #161b22;
+      --body-bg: #0d1117;
+      --tab-active-bg: #0d1117;
+      --tab-hover-bg: #1c222b;
+      --border-color: #21262d;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --accent-blue: #2f81f7;
+      --accent-green: #2ea043;
+      --chrome-spring: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Main Window — Sharp top corners so tab header connects seamlessly */
+    .app-window {
+      width: 100%;
+      max-width: 1120px;
+      background-color: var(--body-bg);
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Top Tab Strip — Leaves clean space on right for final tab outward slope */
+    .tab-strip {
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      height: 38px;
+      background-color: var(--strip-bg);
+      padding-right: 18px;
+      user-select: none;
+    }
+
+    .tabs-container {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Individual Tabs */
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 10px;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-right: 1px solid var(--border-color);
+      background-color: var(--strip-bg);
+      z-index: 1;
+      will-change: transform;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    /* Locked Dashboard Tab on the far left */
+    .tab.locked {
+      flex: 0 0 126px;
+      background-color: #131820;
+      border-right: 1px solid var(--border-color);
+    }
+
+    /* Rightmost final tab — outward-sloping right edge matching reference image */
+    .tab:last-child {
+      border-right: none;
+      margin-right: 14px;
+      overflow: visible;
+    }
+
+    .tab-end-slope {
+      position: absolute;
+      top: 0;
+      right: -14px;
+      width: 15px;
+      height: 100%;
+      pointer-events: none;
+      display: none;
+      z-index: 2;
+    }
+
+    .tab:last-child .tab-end-slope {
+      display: block;
+    }
+
+    .tab-end-slope path {
+      fill: var(--strip-bg);
+      transition: fill 0.12s ease;
+    }
+
+    .tab:last-child:not(.active):hover .tab-end-slope path {
+      fill: var(--tab-hover-bg);
+    }
+
+    .tab:last-child.active .tab-end-slope path {
+      fill: var(--tab-active-bg);
+    }
+
+    .tab:not(.active):hover {
+      background-color: var(--tab-hover-bg);
+      color: var(--text-primary);
+    }
+
+    /* Active Tab — Connects directly into the black viewport below */
+    .tab.active {
+      background-color: var(--tab-active-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      z-index: 3;
+    }
+
+    /* Elevated Z-Index While Dragging */
+    .tab.dragging {
+      z-index: 10 !important;
+      cursor: grabbing;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: none !important;
+    }
+
+    .tab-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn.starred {
+      color: #e3b341;
+    }
+
+    .lock-badge {
+      font-size: 10px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+
+    /* Main Viewport */
+    .viewport {
+      min-height: 380px;
+      background-color: var(--body-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+
+    .view-panel {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .view-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .view-header h1 {
+      color: var(--text-primary);
+      font-size: 21px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .view-header p {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .widgets-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .widgets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 720px;
+    }
+
+    .widget-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #161b22;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .widget-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+    }
+
+    .widget-pill.on .dot {
+      background-color: var(--accent-green);
+    }
+
+    .widget-pill span.state {
+      color: var(--text-secondary);
+    }
+
+    /* Tab Content Cards & Controls */
+    .settings-card {
+      width: 100%;
+      background-color: #161b22;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .control-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .control-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .control-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .control-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-switch {
+      width: 38px;
+      height: 20px;
+      background-color: #21262d;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid #30363d;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.on {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      transition: transform 0.15s ease;
+    }
+
+    .toggle-switch.on::after {
+      transform: translateX(18px);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+      width: 140px;
+    }
+
+    .val-badge {
+      min-width: 44px;
+      text-align: right;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text-primary);
+      background: #0d1117;
+      border: 1px solid var(--border-color);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    select, input[type="text"], .action-btn {
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      color: var(--text-primary);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .action-btn {
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.12s ease;
+    }
+
+    .action-btn:hover {
+      background-color: #21262d;
+    }
+
+    .action-btn.primary {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .crosshair-stage {
+      width: 100%;
+      height: 110px;
+      background-color: #0d1117;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .console-box {
+      width: 100%;
+      height: 160px;
+      background-color: #0d1117;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #7ee787;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    /* Footer Bar */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background-color: var(--strip-bg);
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-pill {
+      background-color: var(--body-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid #30363d;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text-primary);
+      border-color: #8b949e;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-window">
+    <div class="tab-strip">
+      <div class="tabs-container" id="tabsContainer"></div>
+    </div>
+
+    <div class="viewport" id="viewport"></div>
+
+    <div class="footer">
+      <div class="footer-group">
+        <div class="footer-pill">Discord | License</div>
+        <button class="reset-btn" id="resetStateBtn" title="Clear localStorage and restore defaults">Reset Saved State</button>
+      </div>
+      <div style="text-align: center;">
+        <strong style="color: var(--text-primary);">Precision AI v1.0.0</strong><br>
+        <span style="font-size: 10px;">2026 © Precision AI. All rights reserved.</span>
+      </div>
+      <div class="footer-group">
+        <div class="footer-pill">Language: English</div>
+        <div class="footer-pill"><span class="status-dot"></span> Active</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'precision_ai_dashboard_state_v4';
+
+    const DEFAULT_TABS = [
+      { id: 1, title: 'Dashboard', starred: false, activeWidget: false, locked: true },
+      { id: 2, title: 'Aim', starred: true, activeWidget: false, locked: false },
+      { id: 3, title: 'Visuals', starred: true, activeWidget: false, locked: false },
+      { id: 4, title: 'Configurations', starred: true, activeWidget: false, locked: false },
+      { id: 5, title: 'Input', starred: true, activeWidget: false, locked: false },
+      { id: 6, title: 'Custom Crosshair', starred: true, activeWidget: false, locked: false },
+      { id: 7, title: 'Account', starred: true, activeWidget: false, locked: false },
+      { id: 8, title: 'Settings', starred: true, activeWidget: false, locked: false },
+      { id: 9, title: 'Debug', starred: true, activeWidget: false, locked: false }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      aim: { enabled: true, fov: 65, smooth: 4.5, targetBone: 'Head', prediction: true },
+      visuals: { boxes: true, skeleton: false, distance: true, boxStyle: 'Cornered', color: '#2ea043' },
+      configs: {
+        activeProfile: 'Default Legit',
+        profiles: ['Default Legit', 'Tournament Safe', 'High Sensitivity']
+      },
+      input: { bindKey: 'Mouse 4', mode: 'Hold', pollingRate: '1000 Hz' },
+      crosshair: { length: 10, thickness: 2, gap: 4, dot: true, color: '#00ff88' },
+      account: { username: 'Operator_01', plan: 'Lifetime Pro', hwidStatus: 'Verified' },
+      settings: { dpiScale: '100%', streamProof: true, autoSave: true },
+      debug: {
+        logs: [
+          '[02:14:01] Precision AI core runtime initialized.',
+          '[02:14:02] Overlay compositor attached (60 FPS).',
+          '[02:14:02] Local configuration persistence active.'
+        ]
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const saved = loadState();
+    let tabs = saved && Array.isArray(saved.tabs) ? saved.tabs : JSON.parse(JSON.stringify(DEFAULT_TABS));
+    let activeTabId = saved && typeof saved.activeTabId === 'number' ? saved.activeTabId : 1;
+    let state = saved && saved.state ? Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), saved.state) : JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+    // Guarantee Dashboard stays locked at index 0
+    const dashIndex = tabs.findIndex(t => t.id === 1);
+    if (dashIndex !== -1) {
+      const [dashTab] = tabs.splice(dashIndex, 1);
+      dashTab.locked = true;
+      dashTab.starred = false;
+      tabs.unshift(dashTab);
+    }
+
+    let dragState = null;
+
+    function persist() {
+      if (!state.settings.autoSave) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tabs,
+          activeTabId,
+          state
+        }));
+      } catch (e) {}
+    }
+
+    const tabsContainer = document.getElementById('tabsContainer');
+    const viewport = document.getElementById('viewport');
+
+    function renderTabs() {
+      tabsContainer.innerHTML = '';
+
+      tabs.forEach(tab => {
+        const el = document.createElement('div');
+        el.className = `tab ${tab.locked ? 'locked' : ''} ${tab.id === activeTabId ? 'active' : ''}`;
+        el.dataset.id = tab.id;
+
+        if (tab.locked) {
+          el.innerHTML = `
+            <span class="tab-title">${tab.title}</span>
+            <div class="tab-actions">
+              <span class="lock-badge" title="Pinned Tab">🔒</span>
+            </div>
+            <svg class="tab-end-slope" viewBox="0 0 15 38" preserveAspectRatio="none">
+              <path d="M 0 0 L 2.2 0 C 5.8 0 7.6 2.8 9.2 7.2 L 15 38 L 0 38 Z" />
+            </svg>
+          `;
+        } else {
+          el.innerHTML = `
+            <span class="tab-title">${tab.title}</span>
+            <div class="tab-actions">
+              <button class="tab-btn ${tab.starred ? 'starred' : ''}" data-action="star">${tab.starred ? '★' : '☆'}</button>
+              <button class="tab-btn" data-action="close">×</button>
+            </div>
+            <svg class="tab-end-slope" viewBox="0 0 15 38" preserveAspectRatio="none">
+              <path d="M 0 0 L 2.2 0 C 5.8 0 7.6 2.8 9.2 7.2 L 15 38 L 0 38 Z" />
+            </svg>
+          `;
+
+          el.querySelector('[data-action="star"]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            tab.starred = !tab.starred;
+            persist();
+            renderTabs();
+            if (activeTabId === 1) renderViewport();
+          });
+
+          el.querySelector('[data-action="close"]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (tabs.length <= 1) return;
+            const idx = tabs.findIndex(t => t.id === tab.id);
+            tabs = tabs.filter(t => t.id !== tab.id);
+            if (activeTabId === tab.id) {
+              activeTabId = tabs[Math.max(0, idx - 1)].id;
+            }
+            persist();
+            renderTabs();
+            renderViewport();
+          });
+        }
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.tab-btn') || e.button !== 0) return;
+
+          if (activeTabId !== tab.id) {
+            activeTabId = tab.id;
+            persist();
+            updateActiveVisuals();
+            renderViewport();
+          }
+
+          // Prevent dragging if tab is locked
+          if (tab.locked) return;
+
+          const tabElements = Array.from(tabsContainer.children);
+          const startIndex = tabElements.indexOf(el);
+          const rect = el.getBoundingClientRect();
+          const containerRect = tabsContainer.getBoundingClientRect();
+
+          // Calculate minimum X boundary right after locked tabs
+          const lockedTabs = tabElements.filter((_, idx) => tabs[idx] && tabs[idx].locked);
+          const lockedWidth = lockedTabs.reduce((sum, node) => sum + node.getBoundingClientRect().width, 0);
+
+          dragState = {
+            id: tab.id,
+            el,
+            startX: e.clientX,
+            currentIndex: startIndex,
+            minAllowedIndex: lockedTabs.length,
+            tabWidth: rect.width,
+            minDeltaX: (containerRect.left + lockedWidth) - rect.left,
+            maxDeltaX: containerRect.right - rect.right,
+            currentTranslateX: 0
+          };
+
+          el.classList.add('dragging');
+          el.setPointerCapture(e.pointerId);
+        });
+
+        tabsContainer.appendChild(el);
+      });
+    }
+
+    function updateActiveVisuals() {
+      Array.from(tabsContainer.children).forEach(el => {
+        const id = Number(el.dataset.id);
+        el.classList.toggle('active', id === activeTabId);
+      });
+    }
+
+    function renderViewport() {
+      const current = tabs.find(t => t.id === activeTabId) || tabs[0];
+      viewport.innerHTML = '';
+
+      const panel = document.createElement('div');
+      panel.className = 'view-panel';
+
+      if (current.id === 1) {
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Dashboard</h1>
+            <p>Toggle active modules below or star tabs in the top strip to pin them here.</p>
+          </div>
+          <div class="widgets-label">Widgets — Selected by Starred Tabs</div>
+          <div class="widgets-grid" id="widgetsGrid"></div>
+        `;
+        viewport.appendChild(panel);
+
+        const grid = panel.querySelector('#widgetsGrid');
+        tabs.forEach(tab => {
+          if (tab.starred && !tab.locked) {
+            const pill = document.createElement('div');
+            pill.className = `widget-pill ${tab.activeWidget ? 'on' : ''}`;
+            pill.innerHTML = `
+              <span class="dot"></span>
+              <span>${tab.title}</span>
+              <span class="state">${tab.activeWidget ? 'On' : 'Off'}</span>
+            `;
+            pill.addEventListener('click', () => {
+              tab.activeWidget = !tab.activeWidget;
+              persist();
+              renderViewport();
+            });
+            grid.appendChild(pill);
+          }
+        });
+        return;
+      }
+
+      if (current.id === 2) {
+        const s = state.aim;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Aim Assistance</h1>
+            <p>Configure targeting field-of-view, smoothing curves, and bone priority.</p>
+          </div>
+          <div class="settings-card">
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Enable Aim Module</span>
+                <span class="control-desc">Master toggle for targeting assistance</span>
+              </div>
+              <div class="toggle-switch ${s.enabled ? 'on' : ''}" id="aimEnabled"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Field of View (FOV)</span>
+                <span class="control-desc">Activation radius around the center reticle</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" min="10" max="180" value="${s.fov}" id="aimFov">
+                <span class="val-badge" id="aimFovVal">${s.fov}°</span>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Smoothing Factor</span>
+                <span class="control-desc">Higher values produce slower, more natural tracking</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" min="1" max="20" step="0.5" value="${s.smooth}" id="aimSmooth">
+                <span class="val-badge" id="aimSmoothVal">${s.smooth}</span>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Target Priority</span>
+                <span class="control-desc">Preferred hitbox alignment</span>
+              </div>
+              <select id="aimBone">
+                <option ${s.targetBone === 'Head' ? 'selected' : ''}>Head</option>
+                <option ${s.targetBone === 'Neck' ? 'selected' : ''}>Neck</option>
+                <option ${s.targetBone === 'Chest' ? 'selected' : ''}>Chest</option>
+                <option ${s.targetBone === 'Nearest' ? 'selected' : ''}>Nearest</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Velocity Prediction</span>
+                <span class="control-desc">Compensate for target movement and travel time</span>
+              </div>
+              <div class="toggle-switch ${s.prediction ? 'on' : ''}" id="aimPred"></div>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        panel.querySelector('#aimEnabled').onclick = () => { s.enabled = !s.enabled; persist(); renderViewport(); };
+        panel.querySelector('#aimPred').onclick = () => { s.prediction = !s.prediction; persist(); renderViewport(); };
+        panel.querySelector('#aimFov').oninput = (e) => {
+          s.fov = Number(e.target.value);
+          panel.querySelector('#aimFovVal').textContent = `${s.fov}°`;
+          persist();
+        };
+        panel.querySelector('#aimSmooth').oninput = (e) => {
+          s.smooth = Number(e.target.value);
+          panel.querySelector('#aimSmoothVal').textContent = s.smooth;
+          persist();
+        };
+        panel.querySelector('#aimBone').onchange = (e) => { s.targetBone = e.target.value; persist(); };
+        return;
+      }
+
+      if (current.id === 3) {
+        const s = state.visuals;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Visuals & Overlays</h1>
+            <p>Customize bounding boxes, skeleton lines, and distance indicators.</p>
+          </div>
+          <div class="settings-card">
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">2D Bounding Boxes</span>
+                <span class="control-desc">Render frame outlines around detected entities</span>
+              </div>
+              <div class="toggle-switch ${s.boxes ? 'on' : ''}" id="visBoxes"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Skeleton Overlay</span>
+                <span class="control-desc">Draw joint connections for visible targets</span>
+              </div>
+              <div class="toggle-switch ${s.skeleton ? 'on' : ''}" id="visSkel"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Box Style</span>
+                <span class="control-desc">Choose between full frames or corner brackets</span>
+              </div>
+              <select id="visStyle">
+                <option ${s.boxStyle === 'Cornered' ? 'selected' : ''}>Cornered</option>
+                <option ${s.boxStyle === 'Full Box' ? 'selected' : ''}>Full Box</option>
+                <option ${s.boxStyle === 'Dashed' ? 'selected' : ''}>Dashed</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Overlay Accent Color</span>
+                <span class="control-desc">Primary stroke color for visual indicators</span>
+              </div>
+              <input type="color" value="${s.color}" id="visColor">
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        panel.querySelector('#visBoxes').onclick = () => { s.boxes = !s.boxes; persist(); renderViewport(); };
+        panel.querySelector('#visSkel').onclick = () => { s.skeleton = !s.skeleton; persist(); renderViewport(); };
+        panel.querySelector('#visStyle').onchange = (e) => { s.boxStyle = e.target.value; persist(); };
+        panel.querySelector('#visColor').oninput = (e) => { s.color = e.target.value; persist(); };
+        return;
+      }
+
+      if (current.id === 4) {
+        const s = state.configs;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Configurations</h1>
+            <p>Load, create, or manage saved preset profiles.</p>
+          </div>
+          <div class="settings-card">
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Active Profile</span>
+                <span class="control-desc">Currently loaded preset: <strong style="color:var(--text-primary)">${s.activeProfile}</strong></span>
+              </div>
+              <select id="cfgSelect">
+                ${s.profiles.map(p => `<option ${p === s.activeProfile ? 'selected' : ''}>${p}</option>`).join('')}
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Create New Profile</span>
+                <span class="control-desc">Save current settings under a custom preset name</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="newCfgName" placeholder="Profile name...">
+                <button class="action-btn primary" id="addCfgBtn">Save</button>
+              </div>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        panel.querySelector('#cfgSelect').onchange = (e) => { s.activeProfile = e.target.value; persist(); renderViewport(); };
+        panel.querySelector('#addCfgBtn').onclick = () => {
+          const name = panel.querySelector('#newCfgName').value.trim();
+          if (name && !s.profiles.includes(name)) {
+            s.profiles.push(name);
+            s.activeProfile = name;
+            persist();
+            renderViewport();
+          }
+        };
+        return;
+      }
+
+      if (current.id === 5) {
+        const s = state.input;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Input & Keybinds</h1>
+            <p>Assign activation hotkeys and configure input polling behavior.</p>
+          </div>
+          <div class="settings-card">
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Activation Hotkey</span>
+                <span class="control-desc">Click button and press any key to rebind</span>
+              </div>
+              <button class="action-btn" id="bindBtn">${s.bindKey}</button>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Trigger Mode</span>
+                <span class="control-desc">Hold to activate or press once to toggle</span>
+              </div>
+              <select id="inputMode">
+                <option ${s.mode === 'Hold' ? 'selected' : ''}>Hold</option>
+                <option ${s.mode === 'Toggle' ? 'selected' : ''}>Toggle</option>
+                <option ${s.mode === 'Always On' ? 'selected' : ''}>Always On</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">USB Polling Rate</span>
+                <span class="control-desc">Input sampling frequency</span>
+              </div>
+              <select id="pollRate">
+                <option ${s.pollingRate === '500 Hz' ? 'selected' : ''}>500 Hz</option>
+                <option ${s.pollingRate === '1000 Hz' ? 'selected' : ''}>1000 Hz</option>
+                <option ${s.pollingRate === '4000 Hz' ? 'selected' : ''}>4000 Hz</option>
+              </select>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        const bindBtn = panel.querySelector('#bindBtn');
+        bindBtn.onclick = () => {
+          bindBtn.textContent = 'Press any key...';
+          const handler = (ev) => {
+            ev.preventDefault();
+            s.bindKey = ev.key === ' ' ? 'Space' : ev.key.toUpperCase();
+            window.removeEventListener('keydown', handler);
+            persist();
+            renderViewport();
+          };
+          window.addEventListener('keydown', handler);
+        };
+        panel.querySelector('#inputMode').onchange = (e) => { s.mode = e.target.value; persist(); };
+        panel.querySelector('#pollRate').onchange = (e) => { s.pollingRate = e.target.value; persist(); };
+        return;
+      }
+
+      if (current.id === 6) {
+        const s = state.crosshair;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Custom Crosshair</h1>
+            <p>Design a static center reticle with live visual preview.</p>
+          </div>
+          <div class="settings-card">
+            <div class="crosshair-stage" id="xhairStage"></div>
+            <div class="control-row">
+              <div class="control-info"><span class="control-title">Line Length</span></div>
+              <div class="slider-wrap">
+                <input type="range" min="2" max="28" value="${s.length}" id="xhairLen">
+                <span class="val-badge">${s.length}px</span>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-info"><span class="control-title">Thickness</span></div>
+              <div class="slider-wrap">
+                <input type="range" min="1" max="6" value="${s.thickness}" id="xhairThick">
+                <span class="val-badge">${s.thickness}px</span>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-info"><span class="control-title">Center Gap</span></div>
+              <div class="slider-wrap">
+                <input type="range" min="0" max="20" value="${s.gap}" id="xhairGap">
+                <span class="val-badge">${s.gap}px</span>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-info"><span class="control-title">Center Dot & Color</span></div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="toggle-switch ${s.dot ? 'on' : ''}" id="xhairDot"></div>
+                <input type="color" value="${s.color}" id="xhairColor">
+              </div>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        const drawPreview = () => {
+          const stage = panel.querySelector('#xhairStage');
+          stage.innerHTML = `
+            <div style="position:relative; width:80px; height:80px; display:flex; align-items:center; justify-content:center;">
+              <div style="position:absolute; width:${s.thickness}px; height:${s.length}px; background:${s.color}; top:${40 - s.gap - s.length}px;"></div>
+              <div style="position:absolute; width:${s.thickness}px; height:${s.length}px; background:${s.color}; top:${40 + s.gap}px;"></div>
+              <div style="position:absolute; height:${s.thickness}px; width:${s.length}px; background:${s.color}; left:${40 - s.gap - s.length}px;"></div>
+              <div style="position:absolute; height:${s.thickness}px; width:${s.length}px; background:${s.color}; left:${40 + s.gap}px;"></div>
+              ${s.dot ? `<div style="width:${s.thickness + 1}px; height:${s.thickness + 1}px; border-radius:50%; background:${s.color};"></div>` : ''}
+            </div>
+          `;
+        };
+        drawPreview();
+
+        panel.querySelector('#xhairLen').oninput = (e) => { s.length = Number(e.target.value); persist(); renderViewport(); };
+        panel.querySelector('#xhairThick').oninput = (e) => { s.thickness = Number(e.target.value); persist(); renderViewport(); };
+        panel.querySelector('#xhairGap').oninput = (e) => { s.gap = Number(e.target.value); persist(); renderViewport(); };
+        panel.querySelector('#xhairDot').onclick = () => { s.dot = !s.dot; persist(); renderViewport(); };
+        panel.querySelector('#xhairColor').oninput = (e) => { s.color = e.target.value; persist(); renderViewport(); };
+        return;
+      }
+
+      if (current.id === 7) {
+        const s = state.account;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Account & License</h1>
+            <p>Manage your subscription status and hardware binding.</p>
+          </div>
+          <div class="settings-card">
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Signed-in User</span>
+                <span class="control-desc">${s.username}</span>
+              </div>
+              <span class="val-badge" style="color:#7ee787;">${s.plan}</span>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Hardware ID Status</span>
+                <span class="control-desc">Bound to current workstation</span>
+              </div>
+              <button class="action-btn" id="hwidBtn">${s.hwidStatus}</button>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+        panel.querySelector('#hwidBtn').onclick = () => {
+          s.hwidStatus = 'Reset Requested';
+          persist();
+          renderViewport();
+        };
+        return;
+      }
+
+      if (current.id === 8) {
+        const s = state.settings;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>System Settings</h1>
+            <p>Configure interface scaling, capture protection, and persistence.</p>
+          </div>
+          <div class="settings-card">
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Interface Scale</span>
+                <span class="control-desc">Adjust dashboard DPI scaling</span>
+              </div>
+              <select id="dpiSelect">
+                <option ${s.dpiScale === '90%' ? 'selected' : ''}>90%</option>
+                <option ${s.dpiScale === '100%' ? 'selected' : ''}>100%</option>
+                <option ${s.dpiScale === '115%' ? 'selected' : ''}>115%</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Stream-Proof Capture</span>
+                <span class="control-desc">Hide overlay window from screen recording software</span>
+              </div>
+              <div class="toggle-switch ${s.streamProof ? 'on' : ''}" id="streamToggle"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-info">
+                <span class="control-title">Auto-Save Layout & Settings</span>
+                <span class="control-desc">Automatically save tab order, stars, and sliders to localStorage</span>
+              </div>
+              <div class="toggle-switch ${s.autoSave ? 'on' : ''}" id="autoSaveToggle"></div>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        panel.querySelector('#dpiSelect').onchange = (e) => { s.dpiScale = e.target.value; persist(); };
+        panel.querySelector('#streamToggle').onclick = () => { s.streamProof = !s.streamProof; persist(); renderViewport(); };
+        panel.querySelector('#autoSaveToggle').onclick = () => {
+          s.autoSave = !s.autoSave;
+          if (s.autoSave) persist();
+          renderViewport();
+        };
+        return;
+      }
+
+      if (current.id === 9) {
+        const s = state.debug;
+        panel.innerHTML = `
+          <div class="view-header">
+            <h1>Debug Console</h1>
+            <p>Real-time telemetry logs and runtime diagnostics.</p>
+          </div>
+          <div class="settings-card">
+            <div class="console-box" id="consoleBox">
+              ${s.logs.map(line => `<div>${line}</div>`).join('')}
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="action-btn" id="clearLogsBtn">Clear Logs</button>
+              <button class="action-btn primary" id="runDiagBtn">Run Telemetry Check</button>
+            </div>
+          </div>
+        `;
+        viewport.appendChild(panel);
+
+        panel.querySelector('#runDiagBtn').onclick = () => {
+          const now = new Date().toTimeString().split(' ')[0];
+          s.logs.push(`[${now}] Frame latency: 1.8ms | Memory: 42.4 MB | Status: OK`);
+          persist();
+          renderViewport();
+        };
+        panel.querySelector('#clearLogsBtn').onclick = () => {
+          s.logs = ['[System] Console cleared.'];
+          persist();
+          renderViewport();
+        };
+      }
+    }
+
+    // Pointer Move — Real-time horizontal tracking + 50% midpoint FLIP swap
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+
+      const rawDeltaX = e.clientX - dragState.startX;
+      const clampedDeltaX = Math.max(dragState.minDeltaX, Math.min(dragState.maxDeltaX, rawDeltaX));
+
+      dragState.currentTranslateX = clampedDeltaX;
+      dragState.el.style.transform = `translate3d(${clampedDeltaX}px, 0, 0)`;
+
+      const slotOffset = Math.round(clampedDeltaX / dragState.tabWidth);
+      const targetIndex = Math.max(
+        dragState.minAllowedIndex,
+        Math.min(tabs.length - 1, dragState.currentIndex + slotOffset)
+      );
+
+      if (targetIndex !== dragState.currentIndex) {
+        const tabElements = Array.from(tabsContainer.children);
+        const displacedEl = tabElements[targetIndex];
+
+        // FLIP: First
+        const oldRect = displacedEl.getBoundingClientRect();
+
+        // Reorder data array & DOM
+        const [movedTab] = tabs.splice(dragState.currentIndex, 1);
+        tabs.splice(targetIndex, 0, movedTab);
+
+        if (targetIndex > dragState.currentIndex) {
+          tabsContainer.insertBefore(dragState.el, displacedEl.nextSibling);
+        } else {
+          tabsContainer.insertBefore(dragState.el, displacedEl);
+        }
+
+        // Keep dragged tab locked to pointer position
+        const shift = (targetIndex - dragState.currentIndex) * dragState.tabWidth;
+        dragState.startX += shift;
+        dragState.minDeltaX -= shift;
+        dragState.maxDeltaX -= shift;
+        dragState.currentTranslateX -= shift;
+        dragState.el.style.transform = `translate3d(${dragState.currentTranslateX}px, 0, 0)`;
+        dragState.currentIndex = targetIndex;
+
+        // FLIP: Last, Invert, Play
+        const newRect = displacedEl.getBoundingClientRect();
+        const invertX = oldRect.left - newRect.left;
+
+        displacedEl.style.transition = 'none';
+        displacedEl.style.transform = `translate3d(${invertX}px, 0, 0)`;
+
+        requestAnimationFrame(() => {
+          displacedEl.style.transition = 'transform 200ms var(--chrome-spring)';
+          displacedEl.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        persist();
+        if (activeTabId === 1) renderViewport();
+      }
+    });
+
+    // Pointer Release — Spring snap into resting slot
+    window.addEventListener('pointerup', () => {
+      if (!dragState) return;
+      const { el } = dragState;
+
+      el.classList.remove('dragging');
+      el.style.transition = 'transform 200ms var(--chrome-spring)';
+      el.style.transform = 'translate3d(0, 0, 0)';
+
+      el.addEventListener('transitionend', () => {
+        el.style.transition = '';
+        el.style.transform = '';
+      }, { once: true });
+
+      dragState = null;
+      persist();
+    });
+
+    document.getElementById('resetStateBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      tabs = JSON.parse(JSON.stringify(DEFAULT_TABS));
+      activeTabId = 1;
+      state = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      renderTabs();
+      renderViewport();
+    });
+
+    renderTabs();
+    renderViewport();
+  </script>
+</body>
+</html>

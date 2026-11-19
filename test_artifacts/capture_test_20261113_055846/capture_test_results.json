@@ -1,0 +1,69 @@
+{
+    "test": "PrecisionAI GeForce NOW Capture and Threshold Comparison",
+    "timestamp": "2026-11-13T05:58:49.142686-05:00",
+    "window_title": "Fortnite\u00ae on GeForce NOW",
+    "window_handle": 262700,
+    "model": "C:\\Users\\amanu\\PrecisionAI\\models\\PHIAI_100K.onnx",
+    "providers": [
+        "DmlExecutionProvider",
+        "CPUExecutionProvider"
+    ],
+    "capture": {
+        "width": 1920,
+        "height": 1080,
+        "format": "BGRA",
+        "frame_sequence": 17,
+        "pipeline_processed_frames_before_capture": 12
+    },
+    "inference": {
+        "input_shape": [
+            1,
+            3,
+            320,
+            320
+        ],
+        "output_shape": [
+            1,
+            5,
+            2100
+        ],
+        "iou_threshold": 0.45,
+        "single_model_run_ms": 7.8548999999839
+    },
+    "threshold_tests": {
+        "0.1": {
+            "image": "threshold_test_010.png",
+            "detection_count": 1,
+            "detections": [
+                {
+                    "class_id": 0,
+                    "class_name": "Enemy",
+                    "confidence": 0.7778441905975342,
+                    "x1": 632.7848510742188,
+                    "y1": 435.45098876953125,
+                    "x2": 901.2852783203125,
+                    "y2": 1080.0,
+                    "width": 268.50042724609375,
+                    "height": 644.5490112304688
+                }
+            ]
+        },
+        "0.25": {
+            "image": "threshold_test_025.png",
+            "detection_count": 1,
+            "detections": [
+                {
+                    "class_id": 0,
+                    "class_name": "Enemy",
+                    "confidence": 0.7778441905975342,
+                    "x1": 632.7848510742188,
+                    "y1": 435.45098876953125,
+                    "x2": 901.2852783203125,
+                    "y2": 1080.0,
+                    "width": 268.50042724609375,
+                    "height": 644.5490112304688
+                }
+            ]
+        }
+    }
+}

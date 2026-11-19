@@ -1,0 +1,28 @@
+{
+  "name": "precisionai",
+  "version": "1.0.0",
+  "description": "Standalone Python / PySide6 desktop preview. No Electron source project or five separate Input Support source files were supplied. The two JPEGs referenced by the UI are provisional placeholders pending approval. The two MOVs used by the preview are included in `assets/`. The older tuning screenshot is reference only: Configurations is empty; Account shows its approved visual layout; the existing Customer Dashboard now appears in the main Dashboard tab.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amanuwlk-byte/PrecisionAI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/amanuwlk-byte/PrecisionAI/issues"
+  },
+  "homepage": "https://github.com/amanuwlk-byte/PrecisionAI#readme",
+  "devDependencies": {
+    "electron": "^45.3.4"
+  }
+}

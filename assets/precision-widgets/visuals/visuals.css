@@ -1,0 +1,7 @@
+.pai-vis{width:830px;padding:47px 0 55px}
+.vis-title{margin:0 0 20px 68px;font-size:73px;font-weight:600;line-height:80px}
+.vis-rows li{display:flex;align-items:center;height:82.5px;padding:0 75px 0 62px;font-size:46px;color:var(--pai-muted)}
+.vis-rows .pai-dot{margin-right:38px}.vis-rows .pai-toggle{margin-left:auto}
+.vis-rule{height:2px;margin:21px 77px 33px 66px;background:var(--pai-divider)}
+.vis-sel{display:grid;grid-template-columns:298px 406px;align-items:center;height:84px;margin:0 0 29px 68px;font-size:46px;color:var(--pai-muted)}
+.vis-sel:last-child{margin-bottom:0}.vis-sel .pai-select{height:84px;color:#fff}

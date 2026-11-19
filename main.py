@@ -331,5 +331,8 @@ class Preview(QMainWindow):
         if not self.exiting:self.player.stop();self.play_movie(True)
 
 def main():
-    app=QApplication(sys.argv);app.setStyle('Fusion');app.setStyleSheet(STYLE);window=Preview('--no-animation' not in sys.argv);window.show();sys.exit(app.exec())
+    app=QApplication(sys.argv);app.setStyle('Fusion');app.setStyleSheet(STYLE);window=Preview('--legacy-animation' in sys.argv);window.show();
+    if '--electron-managed' in sys.argv:
+        QTimer.singleShot(0,lambda:print('PRECISION_AI_UI_READY',flush=True))
+    sys.exit(app.exec())
 if __name__=='__main__':main()

@@ -1,0 +1,15 @@
+.pai-acc{width:1111px;height:1102px;padding-top:93px}
+.acc-head{display:flex;align-items:center;gap:40px;height:230px;padding:0 53px 0 64px}
+.acc-avatar{flex:none;width:230px;height:230px;padding:8px;border:4px solid #3d5f94;border-radius:50%;background:#10141a}
+.acc-avatar svg{display:block;width:100%;height:100%;border-radius:50%}
+.acc-sep{flex:none;width:2px;height:195px;background:var(--pai-divider)}
+.acc-id h2{margin:0;font-size:72px;font-weight:700;line-height:84px}
+.acc-id p{margin:12px 0 0;font-size:40px;line-height:48px;color:var(--pai-muted)}
+.acc-rule{height:2px;margin:43px 52px 44px 53px;background:var(--pai-divider)}
+.acc-nav{margin:0 48px 0 50px}
+.acc-nav button{display:flex;align-items:center;width:100%;height:117px;padding:0 0 0 61px;border:2px solid transparent;border-radius:999px;background:none;color:#fff;font:600 52px var(--pai-font);text-align:left;cursor:pointer}
+.acc-nav svg{flex:none;width:68px;height:68px;fill:none;stroke:#dfe3ea;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.acc-nav i{flex:none;width:2px;height:56px;margin:0 42px 0 49px;background:var(--pai-divider)}
+.acc-nav button[aria-current="page"]{border-color:#5aa9f5;background:linear-gradient(90deg,#1a2a44,#1e3558);box-shadow:0 0 28px rgba(47,129,247,.25)}
+.acc-nav button[aria-current="page"] svg{stroke:#2f9bf7}
+.acc-nav button:focus-visible{outline:3px solid #7cc4ff;outline-offset:3px}

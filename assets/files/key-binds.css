@@ -1,0 +1,8 @@
+.pai-kb{width:1190px;padding:34px 0 32px}
+.pai-kb .kb-title{margin:0 0 16px;text-align:center;font-size:29px;font-weight:400;line-height:34px}
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:90px;column-gap:71px;padding:0 47px 0 45px}
+.kb-row{display:flex;align-items:center;font-size:29px;color:#fdfefa}
+.kb-row .lab{flex:1;white-space:nowrap}
+.kb-row .pai-toggle{--w:69px;--h:39px;--k:29px;--on:#307fde;margin:0 28px 0 24px}
+.kb-key{flex:none;display:grid;place-items:center;width:56px;height:54px;border:1.5px solid #3b3e43;border-radius:15px;background:#2a2c30;color:#c9ccd1;font-size:25px}
+.kb-key.sm{font-size:19px}
