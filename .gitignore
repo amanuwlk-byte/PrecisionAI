@@ -24,3 +24,6 @@ secrets.json
 # Temporary files
 *.tmp
 *.log
+
+/assets/Claude Setup (1).exe
+/assets/Grok_Bot_1.2.3_Setup.exe
