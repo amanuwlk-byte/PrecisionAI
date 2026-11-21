@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precision AI</title>
+<style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background-color:transparent;}
+body{display:flex;align-items:center;justify-content:center;-webkit-app-region:drag;user-select:none;}
+img{display:block;width:270px;height:270px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;}
+</style>
+</head>
+<body>
+<img id="logo" alt="" draggable="false">
+<script>
+const mode = new URLSearchParams(location.search).get('mode') === 'outro' ? 'outro' : 'intro';
+const logo = document.getElementById('logo');
+const filename = mode === 'outro' ? 'precision-ai-disassemble.webp' : 'precision-ai-assemble.webp';
+// Durations correspond to the previously approved split WebP animations.
+const duration = mode === 'outro' ? 2120 : 2280;
+const image = new Image();
+image.onload = () => {
+  logo.src = image.src;
+  setTimeout(() => {
+    if (mode === 'intro') logo.src = './assets/precision-ai-complete.png';
+    window.splashBridge.done(mode);
+  }, duration);
+};
+image.onerror = () => {
+  console.error('Animation file unavailable:', filename);
+  window.splashBridge.done(mode);
+};
+image.src = './assets/' + filename;
+</script>
+</body>
+</html>

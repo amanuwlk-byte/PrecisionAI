@@ -1,0 +1,15 @@
+{
+  "name": "precisionai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Precision AI PySide6 preview with transparent Electron startup and exit splash",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "splash": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.3.4"
+  }
+}
